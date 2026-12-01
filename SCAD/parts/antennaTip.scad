@@ -13,7 +13,11 @@ antennaTipEye = 4;          // free space in the middle of the eye
 antennaTipBand = 1.8;       // width of the spiral band
 antennaTipGap = 1.0;        // spiral gap the yarn is slid through
 antennaTipTurns = 1.3;
-antennaTipThickness = 4;
+// 5: leaves 1.3 mm of plastic over the hole of a 2 mm rod
+antennaTipThickness = 5;
+// rounding of all the edges, so the yarn slides over the spiral instead of
+// rubbing on a square edge (at most half the band width and the thickness)
+antennaTipEdgeRadius = 0.8;
 antennaTipSleeve = 14;      // length of the rod hole
 
 antennaTip();
@@ -46,11 +50,19 @@ module antennaTip() {
     sw = max(antennaTipThickness, sd + 2.4);
     y1 = antennaTipSleeveTopY();
     y0 = y1 - antennaTipSleeve - 2;
+    r = antennaTipEdgeRadius;
+    assert(r < antennaTipBand / 2 && r < antennaTipThickness / 2, "antennaTipEdgeRadius too large");
     difference() {
-        union() {
-            linear_extrude(antennaTipThickness) antennaTipSpiral2D();
-            // sleeve
-            translate([-sw/2, y0, 0]) cube([sw, y1 - y0 + antennaTipBand/2, antennaTipThickness]);
+        // shrink the outline and the thickness by r, then grow it back with a
+        // ball: every edge (also the spiral ends and the gap) gets radius r
+        minkowski() {
+            translate([0, 0, r]) linear_extrude(antennaTipThickness - 2 * r)
+            offset(delta = -r) union() {
+                antennaTipSpiral2D();
+                // sleeve
+                translate([-sw/2, y0]) square([sw, y1 - y0 + antennaTipBand/2]);
+            }
+            sphere(r = r, $fn = 16);
         }
         translate([0, y0 - 0.01, antennaTipThickness/2]) rotate([-90, 0, 0])
             cylinder(h = antennaTipSleeve + 0.01, d = sd, $fn = 20);
