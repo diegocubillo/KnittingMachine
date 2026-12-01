@@ -58,21 +58,25 @@ module spongeBarSpacers() {
     translate([-gauge/2,-(NEEDLE_BED_DEPTH-COMB) + 2, -needleSlotHeight/2 - 1 - tolerance])
     cube([gauge/2, 4, needleSlotHeight - 2], center = true);
 }
-union() {
-    difference() {
-        needleBed();
-        translate([-gauge/2 - tolerance,-connectorOffset,-needleBedHeight-tolerance])
-        #connector();
-        translate([-gauge/2 - tolerance,-(NEEDLE_BED_DEPTH-connectorOffset),-needleBedHeight - tolerance])
-        #connector();
-        needleBedScrews();
+needleBedPart();
+
+// the printed needlebed (needlebedMast.scad adds the tension mast inserts)
+module needleBedPart() {
+    union() {
+        difference() {
+            needleBed();
+            translate([-gauge/2 - tolerance,-connectorOffset,-needleBedHeight-tolerance])
+            #connector();
+            translate([-gauge/2 - tolerance,-(NEEDLE_BED_DEPTH-connectorOffset),-needleBedHeight - tolerance])
+            #connector();
+            needleBedScrews();
+        }
+        translate([gauge*(numNeedles-1)+gauge/2,-connectorOffset,-needleBedHeight])
+                    connector(tolerance = tolerance);
+                    translate([gauge*(numNeedles-1)+gauge/2,-(NEEDLE_BED_DEPTH-connectorOffset),-needleBedHeight])
+                    connector(tolerance = tolerance);
     }
-    translate([gauge*(numNeedles-1)+gauge/2,-connectorOffset,-needleBedHeight])
-                connector(tolerance = tolerance);
-                translate([gauge*(numNeedles-1)+gauge/2,-(NEEDLE_BED_DEPTH-connectorOffset),-needleBedHeight])
-                connector(tolerance = tolerance);
 }
-    
 
 module needleBed() {
     for(i = [0:numNeedles-1]) {

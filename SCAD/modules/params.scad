@@ -177,6 +177,51 @@ tensionLockDepth = 4;       // how far the tip goes into the block
 tensionLockWall = 3;        // plastic behind the bottom of the notches
 tensionLockClearance = tolerance;   // gap between the tip and the notch
 
+// ---
+// Yarn tension mast (double path). A square aluminium tube stands on the
+// table behind the middle needlebed, in a base screwed to the back face of
+// that needlebed. The head on top of the tube carries, for each yarn:
+// - a tension unit: an M3 stud with two wide M3 washers (the yarn runs
+//   between them), a compression spring and a knob threaded on the stud that
+//   sets the spring force;
+// - two guides of bent wire, behind and in front of the washers;
+// - a take-up spring: a music wire rod with a printed eye at its tip.
+// Yarn path: cone -> rear guide -> washers -> front guide -> rod tip ->
+// carriage.
+// - tube
+mastTube = 20;                  // outside size of the square tube (20 or 30)
+mastTubeLength = 350;           // cut length (only for the assembly view)
+mastTubeClearance = 0.3;        // per side, between the tube and its sockets
+mastSocketWall = 4;
+mastBaseSocketDepth = 40;
+mastHeadSocketDepth = 30;
+mastBaseScrewSpacing = 60;      // x distance between the two needlebed screws
+// - tension washers (DIN 9021 M3 = 9 x 0.8; "M3 x 12 x 1" also common)
+tensionWasherOD = 12;
+tensionWasherThickness = 1;
+tensionWasherFlare = 2.5;       // rim bent by the washer press (radial width)
+tensionWasherFlareAngle = 15;
+// - stud: M3 socket head screw, from below into an insert in the head
+tensionStudLength = 40;
+// - spring (cheap assortment spring, slides on the M3 stud)
+tensionSpringOD = 5;
+tensionSpringFreeLength = 20;
+tensionSpringWire = 0.4;
+tensionSpringCoils = 10;        // total coils
+// - knob (heat-set insert, threads on the stud)
+tensionKnobDiam = 14;
+tensionKnobHeight = 12;
+// - yarn guides, bent from soft wire
+guideWireDiam = 2.2;
+guideLoopID = 5;                // inside diameter of the guide loops
+// - take-up springs (music wire rods)
+antennaWireDiam = 2;
+// free length above the head: a 500 mm rod minus the socket in the head and
+// the sleeve of the tip (about 20 mm of tip deflection per 10 g of pull)
+antennaLength = 460;
+antennaTilt = 20;               // forward from vertical, degrees
+antennaSplay = 6;               // outwards from vertical, degrees
+
 railDepth = 8;
 railHeight = 8; // ???
 xOffset = 16.5;

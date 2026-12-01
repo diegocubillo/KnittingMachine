@@ -35,6 +35,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scad  # noqa: E402
 import tension  # noqa: E402
+import mast  # noqa: E402
 from meshsec import load_stl, section  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -92,7 +93,7 @@ class Model:
     """Rendered parts of one tree, with cached sections."""
 
     def __init__(self, tree, files, info):
-        self.tree, self.info = tree, info
+        self.tree, self.info, self.files = tree, info, files
         self.P = info['params']
         self.mesh = {p: load_stl(f) for p, f in files.items()}
         self.dz = {p: 0.0 for p in self.mesh}
@@ -536,6 +537,18 @@ def main():
         tension.verdict_rows(ttest, tref, add)
         tension.lock_rows(ttest, add)
 
+    # yarn tension mast (only in trees that have it)
+    minfo = M.info.get('mast')
+    mres = None
+    if minfo is not None:
+        log('tension mast')
+        mfiles = scad.render_all(ttree, scad.MAST_PARTS, log=log)
+        mfiles.update(M.files)
+        mres = mast.run(mfiles, minfo, M.P, [M.files[p] for p in CARRIAGE])
+        test['mast'] = mres['values']
+        mast.add_rows(mres, lambda name, value, status, note='': rows.append(
+            {'check': name, 'value': value, 'status': status, 'note': note}))
+
     out = a.out or os.path.join(a.cache, 'report')
     os.makedirs(out, exist_ok=True)
     json.dump({'overrides': overrides, 'reference_tree': rtree, 'test_tree': ttree,
@@ -546,6 +559,8 @@ def main():
              [(f'reference ({a.ref})', ref, Gr), (f'test {overrides or ""}', test, Gt)])
         if tinfo is not None:
             tension.plot(os.path.join(out, 'tension.png'), ttest, f'test {overrides or ""}')
+        if mres is not None:
+            mast.plot(os.path.join(out, 'mast.png'), mres)
 
     w = max(len(r['check']) for r in rows)
     for r in rows:

@@ -20,7 +20,7 @@ and prints one line per check. It exits with status 1 if any check fails.
 Renders are cached in `.geometry_check/`. The report (`report.json` and
 `sections.png`) is written to `.geometry_check/report/`.
 
-The script runs four groups of checks:
+The script runs five groups of checks:
 
 1. **Assembly.** The model leaves `tolerance` gaps between parts, so the
    script first moves each part along z until it touches the part its screws
@@ -65,6 +65,24 @@ The script runs four groups of checks:
      pointer, lifted to change the setting, must clear the lock screw heads.
 
    `tension.png` shows the cams and the butt path at both ends.
+5. **Yarn tension mast** (`mast.py`, from the `ECHO: MAST` line of
+   `mastReport()` in `SCAD/modules/mast_coords.scad`; skipped for trees
+   without the mast). The script checks:
+   - that the base touches neither the needlebed nor the back cover, sits
+     level with the bottom of the needlebed, and stands behind the carriage;
+   - the plastic around the heat-set inserts of the base screws (in the
+     needlebed), of the tube set screws, of the studs, of the take-up spring
+     set screws and of the knob;
+   - that the yarn passes the stud inside the flat part of the washers, and
+     that the yarn path (cone, rear guide, washers, front guide, take-up
+     spring eye) clears the head and the knobs;
+   - that the take-up springs clear the knobs, and that the knobs clear the
+     head and stay threaded on the studs over the whole spring travel.
+
+   It also gives the spring force range and how far the take-up spring tip
+   bends under the yarn pull, for information. `mast.png` shows the head and
+   the needlebed inserts. To run only these checks:
+   `python3 tools/geometry_check/mast.py`.
 
 ## compare_stl.py
 

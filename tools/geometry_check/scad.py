@@ -15,6 +15,8 @@ import io
 
 PARTS = ['needlebed', 'backCover', 'spongeBar', 'carriageRest', 'backPlate', 'tCam', 'tPointer',
          'tensionLock', 'stripperPlate', 'yarnFeeder', 'yarnCarrierCover']
+# yarn tension mast (mast.py); missing from older trees
+MAST_PARTS = ['needlebedMast', 'mastBase', 'mastHead', 'tensionKnob', 'antennaTip']
 
 PARAMS = ['gauge', 'tolerance', 'needleSlotHeight', 'needleBedHeight', 'NEEDLE_BED_DEPTH',
           'NEEDLE_EXTENSION', 'NEEDLE_LEG_HEIGHT', 'HOOK_DIAM', 'COMB', 'camHeight',
@@ -130,6 +132,8 @@ def probe(tree):
                ('../parts/tCam.scad', 'tCamReport'),
                ('../parts/carriageRest.scad', 'carriageRestReport'),
                ('../parts/tensionLock.scad', 'tensionLockReport')]
+    if os.path.exists(os.path.join(tree, 'SCAD', 'modules', 'mast_coords.scad')):
+        reports.append(('../modules/mast_coords.scad', 'mastReport'))
     src = ['include<../modules/params.scad>;']
     for f, m in reports:
         src.append(f'use<{f}>;')
@@ -147,7 +151,7 @@ def probe(tree):
     if os.path.exists(tmp):
         os.remove(tmp)
     txt = r.stdout + r.stderr
-    params, joints, tension = {}, [], None
+    params, joints, tension, res_mast = {}, [], None, None
     for line in txt.splitlines():
         m = re.match(r'ECHO: P = (.*)$', line)
         if m:
@@ -159,6 +163,9 @@ def probe(tree):
             keys = ['name', 'points', 'head_side', 'head_part', 'insert_part', 'insert_face_z',
                     'insert_dir', 'head_diam', 'head_height', 'flush', 'thread', 'hole_diam']
             joints.append(dict(zip(keys, v)))
+        m = re.match(r'ECHO: MAST = (.*)$', line)
+        if m:
+            res_mast = dict(_echo_value(m.group(1)))
         m = re.match(r'ECHO: TENSION = (.*)$', line)
         if m:
             v = _echo_value(m.group(1))
@@ -167,5 +174,7 @@ def probe(tree):
     res = {'params': params, 'joints': joints}
     if tension:
         res['tension'] = tension
+    if res_mast:
+        res['mast'] = res_mast
     json.dump(res, open(cache, 'w'), indent=1)
     return res
